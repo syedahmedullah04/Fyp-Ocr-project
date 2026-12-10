@@ -1,0 +1,55 @@
+# Backend dependencies - the packages the server code imports, at the versions
+# verified together in venv (Python 3.11, CPU only).
+# Install: setup_backend.bat (Windows) or the Dockerfile (Hugging Face Space);
+# both handle the OpenCV install order and EasyOCR, see below.
+#
+# CPU-only builds of PyTorch come from the PyTorch index.
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+# --- API server ---
+fastapi==0.141.1
+uvicorn[standard]==0.54.0
+python-multipart==0.0.32          # multipart/form-data uploads
+pydantic==2.13.5
+python-dotenv==1.2.3              # optional local backend_api/.env (not used on the Space)
+requests==2.34.2                  # Gemini REST API
+
+# --- Text detection (PaddleOCR 3.x, PP-OCRv5_mobile_det; detection only) ---
+paddlepaddle==3.3.1
+paddleocr==3.7.0
+paddlex==3.7.2
+
+# --- Layout analysis (block-type hints; optional at run time) ---
+layoutparser==0.3.4
+
+# --- Image processing ---
+# PaddleX checks for the *distribution* "opencv-contrib-python" by name, so the
+# headless build cannot be used. LayoutParser requires opencv-python. Both
+# install the same `cv2` module, so they must be the SAME version, and contrib
+# (a superset) must be installed last - setup_backend.bat and the Dockerfile
+# do this.
+opencv-python==4.10.0.84
+opencv-contrib-python==4.10.0.84
+numpy==2.3.5
+pillow==12.3.0
+pillow-heif==1.8.0                # HEIC/HEIF photos from phone cameras
+
+# --- Urdu OCR (UTRNet inference files in this folder) ---
+torch==2.14.0
+torchvision==0.29.0
+pytz==2026.4                      # imported by UTRNet/utils.py
+matplotlib==3.11.2                # imported by UTRNet/utils.py
+
+# --- Arabic OCR: EasyOCR ---
+# easyocr itself is installed with --no-deps (it asks for
+# opencv-python-headless, which would clash with the cv2 above); these are
+# its run-time dependencies.
+scipy==1.17.1
+scikit-image==0.26.0
+python-bidi==0.6.11               # also: searchable PDF text in visual order
+PyYAML==6.0.2
+pyclipper==1.4.0
+shapely==2.1.2
+
+# --- Searchable (dual-layer) PDF export (book_tools.searchable_pdf) ---
+pymupdf==1.28.2

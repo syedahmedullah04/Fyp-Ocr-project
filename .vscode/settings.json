@@ -1,0 +1,26 @@
+{
+
+  "files.exclude": {
+    "**/.env": true,
+    "**/.git": true,
+    "**/__pycache__": true,
+    "**/*.pyc": true,
+    "**/venv": true,
+    "**/temp_uploads": true,
+    "**/server.log": true,
+    "**/.dart_tool": true,
+    "**/build": true,
+    "**/.idea": true,
+    "**/*.iml": true,
+    "**/.metadata": true,
+    "**/.flutter-plugins*": true,
+    "**/saved_models": true,
+    "**/read_outputs": true
+  },
+  "search.exclude": {
+    "**/.env": true,
+    "**/venv": true,
+    "**/build": true,
+    "**/.dart_tool": true
+  }
+}

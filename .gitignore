@@ -1,0 +1,31 @@
+# Python / server
+venv/
+.venv/
+**/venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+uploads/
+
+# Bari files
+*.zip
+*.pth
+*.pt
+*.onnx
+*.pdparams
+
+# Flutter / Android
+build/
+**/build/
+.dart_tool/
+**/.dart_tool/
+.idea/
+*.log
+key.properties
+**/key.properties
+*.jks
+**/*.jks
+*.keystore
+**/*.keystore
+local.properties

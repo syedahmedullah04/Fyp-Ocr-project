@@ -20,6 +20,8 @@ services:
       - ./models/UTRNet-Large:/app/UTRNet-High-Resolution-Urdu-Text-Recognition/saved_models/UTRNet-Large:ro
       # Downloaded PaddleX / EasyOCR / LayoutParser models, kept across rebuilds
       - model-cache:/cache
+      # Uploaded page photos (kept only when KEEP_UPLOADS=1), on the host in ./uploads
+      - ./uploads:/app/temp_uploads
     # Resource limits, so other projects on the same VPS keep running:
     # - CPU: at most API_CPUS cores, and a low share (256 vs Docker's default
     #   1024), so other containers win whenever the CPU is busy.

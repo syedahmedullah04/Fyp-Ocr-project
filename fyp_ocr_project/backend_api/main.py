@@ -29,6 +29,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, Field
 
+# optional X-API-Key check (API_KEY env)
+import api_key
 # searchable PDF banane wali file
 import book_tools
 # photo ki safai wali file (ip naam se)
@@ -265,6 +267,8 @@ app = FastAPI(
 
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"],
                    allow_headers=["*"])
+# API_KEY set ho to /api/... par X-API-Key header zaroori (api_key.py)
+app.middleware("http")(api_key.api_key_middleware)
 
 
 @app.get("/health")

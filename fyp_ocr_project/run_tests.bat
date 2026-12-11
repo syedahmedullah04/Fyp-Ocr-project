@@ -35,7 +35,7 @@ echo [4/5] Server tests (python unittest) ...
 echo ----------------------------------------------------------------------
 pushd backend_api
 set "PYTHONIOENCODING=utf-8"
-venv\Scripts\python -m unittest test_correction test_book_tools -v > "%SRVLOG%" 2>&1
+venv\Scripts\python -m unittest test_correction test_book_tools test_api_key -v > "%SRVLOG%" 2>&1
 type "%SRVLOG%"
 popd
 

@@ -1,0 +1,44 @@
+# HarfScan on a VPS: the OCR API behind Caddy (HTTPS).
+# Run from this folder:   docker compose up -d --build
+# Settings: .env (copy .env.example). Guide: DEPLOYMENT.md
+services:
+  api:
+    build: ../fyp_ocr_project/backend_api
+    image: harfscan-api
+    container_name: harfscan-api
+    env_file: .env
+    restart: unless-stopped
+    # Not published on the internet: only Caddy reaches it (api:8000).
+    expose:
+      - "8000"
+    volumes:
+      # UTRNet weights (not in git): put best_norm_ED.pth in ./models/UTRNet-Large/
+      - ./models/UTRNet-Large:/app/UTRNet-High-Resolution-Urdu-Text-Recognition/saved_models/UTRNet-Large:ro
+      # Downloaded PaddleX / EasyOCR / LayoutParser models, kept across rebuilds
+      - model-cache:/cache
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  caddy:
+    image: caddy:2
+    container_name: harfscan-caddy
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  model-cache:
+  caddy-data:
+  caddy-config:

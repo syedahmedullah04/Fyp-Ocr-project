@@ -1,0 +1,15 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+temp_uploads/*
+server.log*
+tunnel.log*
+*.log
+*.log.err
+*.bat
+*.ps1
+**/saved_models/
+*.pth

@@ -133,6 +133,11 @@ The stream sends:
 | `GEMINI_ROUNDS` | `3` | Passes over all models when they are only overloaded (HTTP 503) |
 | `MAX_UPLOAD_MB` | `20` | Upload size limit |
 | `KEEP_UPLOADS` | `0` | `1` keeps files in `temp_uploads/` |
+| `API_KEY` | — | When set, every `/api/...` request must send it in the `X-API-Key` header (401 otherwise); `/health` stays open. Build the app with `--dart-define=API_KEY=...` |
+
+## Linux / VPS (Docker)
+
+`Dockerfile` here and `../../deploy/` run this server on a VPS behind Caddy (HTTPS through `<IP>.sslip.io`, no domain needed). Step-by-step guide: [`deploy/DEPLOYMENT.md`](../../deploy/DEPLOYMENT.md).
 
 ## Known limitations (measured, not guessed)
 

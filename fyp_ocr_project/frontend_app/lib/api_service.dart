@@ -477,7 +477,14 @@ class ApiService {
     http.Client? client,
     this.timeout = const Duration(seconds: 300),
   })  : baseUrl = _normalise(baseUrl),
-        _client = client ?? http.Client();
+        _client = _withApiKey(client ?? http.Client());
+
+  /// Shared key for a server that has API_KEY set (e.g. the VPS):
+  /// `flutter build apk --dart-define=API_KEY=...`. Empty = no header.
+  static const String apiKey = String.fromEnvironment('API_KEY');
+
+  static http.Client _withApiKey(http.Client inner) =>
+      apiKey.isEmpty ? inner : _ApiKeyClient(inner, apiKey);
 
   /// Default backend address. 10.0.2.2 is the host machine as seen from the
   /// Android emulator. On a real phone use the PC's LAN IP, e.g.
@@ -693,4 +700,22 @@ class ApiService {
   }
 
   void dispose() => _client.close();
+}
+
+/// Adds the X-API-Key header to every request (the server checks it only
+/// when its API_KEY is set).
+class _ApiKeyClient extends http.BaseClient {
+  _ApiKeyClient(this._inner, this._key);
+
+  final http.Client _inner;
+  final String _key;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) {
+    request.headers['X-API-Key'] = _key;
+    return _inner.send(request);
+  }
+
+  @override
+  void close() => _inner.close();
 }

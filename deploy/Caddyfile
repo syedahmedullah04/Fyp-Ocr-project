@@ -1,0 +1,23 @@
+# SITE_ADDRESS comes from deploy/.env:
+#   <VPS-IP>.sslip.io  -> HTTPS with a free Let's Encrypt certificate, no domain needed
+#   :80                -> plain http://<VPS-IP> (no certificate)
+#   api.example.com    -> later, once a real domain points at the VPS
+{$SITE_ADDRESS} {
+	encode gzip
+
+	request_body {
+		# backend limit is MAX_UPLOAD_MB (20 MB by default)
+		max_size 25MB
+	}
+
+	reverse_proxy api:8000 {
+		# /api/v1/ocr/stream sends NDJSON lines while the page is read:
+		# pass every line on at once instead of buffering.
+		flush_interval -1
+		transport http {
+			# a full page takes 1.5-3 minutes on a CPU
+			read_timeout 10m
+			write_timeout 10m
+		}
+	}
+}

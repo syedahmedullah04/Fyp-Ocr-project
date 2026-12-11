@@ -28,4 +28,27 @@ key.properties
 **/*.jks
 *.keystore
 **/*.keystore
-local.properties
+local.properties!.env.example
+
+# Data / documents (kept locally, not in git)
+Dataset/
+*.docx
+*.pptx
+~$*
+
+# Runtime files
+**/temp_uploads/*
+!**/temp_uploads/.gitkeep
+server.log*
+tunnel.log*
+*.log.err
+
+# Model weights / caches
+**/saved_models/
+deploy/models/
+deploy/logs/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini

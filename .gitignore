@@ -28,7 +28,8 @@ key.properties
 **/*.jks
 *.keystore
 **/*.keystore
-local.properties!.env.example
+local.properties
+!.env.example
 
 # Data / documents (kept locally, not in git)
 Dataset/

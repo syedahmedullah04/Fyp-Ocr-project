@@ -1,6 +1,11 @@
-# HarfScan on a VPS: the OCR API behind Caddy (HTTPS).
-# Run from this folder:   docker compose up -d --build
+# HarfScan on a VPS. Run from this folder:   docker compose up -d --build
 # Settings: .env (copy .env.example). Guide: DEPLOYMENT.md
+#
+# Two ways to put it on the internet:
+#  - Shared VPS that already runs Nginx on 80/443 (default): the API listens
+#    only on 127.0.0.1:${API_PORT}; deploy/nginx/harfscan.conf proxies to it.
+#  - Empty VPS: also start Caddy (HTTPS on 80/443):
+#    docker compose --profile caddy up -d --build
 services:
   api:
     build: ../fyp_ocr_project/backend_api
@@ -8,14 +13,24 @@ services:
     container_name: harfscan-api
     env_file: .env
     restart: unless-stopped
-    # Not published on the internet: only Caddy reaches it (api:8000).
-    expose:
-      - "8000"
+    ports:
+      - "127.0.0.1:${API_PORT:-8010}:8000"
     volumes:
       # UTRNet weights (not in git): put best_norm_ED.pth in ./models/UTRNet-Large/
       - ./models/UTRNet-Large:/app/UTRNet-High-Resolution-Urdu-Text-Recognition/saved_models/UTRNet-Large:ro
       # Downloaded PaddleX / EasyOCR / LayoutParser models, kept across rebuilds
       - model-cache:/cache
+    # Resource limits, so other projects on the same VPS keep running:
+    # - CPU: at most API_CPUS cores, and a low share (256 vs Docker's default
+    #   1024), so other containers win whenever the CPU is busy.
+    # - RAM: hard cap; past it only this container is killed and restarted.
+    # - oom_score_adj 1000: if the whole VPS runs out of memory, the kernel
+    #   kills this container first, not other projects' databases.
+    cpus: ${API_CPUS:-0.8}
+    cpu_shares: 256
+    mem_limit: ${API_MEM_LIMIT:-2200m}
+    memswap_limit: ${API_MEMSWAP_LIMIT:-3500m}
+    oom_score_adj: 1000
     logging:
       driver: json-file
       options:
@@ -23,6 +38,7 @@ services:
         max-file: "3"
 
   caddy:
+    profiles: ["caddy"]
     image: caddy:2
     container_name: harfscan-caddy
     restart: unless-stopped

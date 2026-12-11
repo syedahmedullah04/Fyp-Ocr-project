@@ -53,12 +53,22 @@ Back on the VPS:
 ```bash
 cd /opt/harfscan/deploy
 nano .env                      # put GEMINI_API_KEY, check SITE_ADDRESS / API_KEY
-docker compose up -d --build   # first build ~10-20 min
+docker compose --profile caddy up -d --build   # empty VPS: API + Caddy; first build ~10-20 min
 docker compose logs -f api     # wait for "Application startup complete"
 curl https://<VPS-IP>.sslip.io/health    # -> {"status":"ok", ...}
 ```
 
 The **first start** downloads the PaddleOCR detector, the EasyOCR Arabic model and LayoutParser into the `model-cache` volume, which takes a few minutes. Later starts take about 1 minute. Until the models are loaded, `/health` returns `{"status":"loading"}`.
+
+### Shared VPS that already runs Nginx (the current setup)
+
+HarfScan runs on the **Eelaf VPS** (`ssh eelaf`, 187.127.190.126, 1 vCPU / 4 GB). There, host Nginx owns ports 80/443, so Caddy is **not** used:
+
+- The `api` container listens only on `127.0.0.1:8010`. `deploy/nginx/harfscan.conf` (installed as `/etc/nginx/sites-available/harfscan`) proxies `187.127.190.126.sslip.io` to it. Certbot added HTTPS to that file only.
+- Limits in `.env` (`API_CPUS`, `API_MEM_LIMIT`, `API_MEMSWAP_LIMIT`) plus `cpu_shares: 256` and `oom_score_adj: 1000` mean that Eelaf always gets the CPU first. If memory runs out, only HarfScan is killed.
+- Code is in `/opt/harfscan`. Run `docker compose up -d` (without `--profile caddy`).
+- GetQuwwa (`/root/getquwwa-web`, `/root/getquwwa-backend`) was **stopped** to free RAM/CPU. Its containers and data still exist; `docker compose start` in those folders brings it back.
+- **Never** edit the Eelaf files (`/opt/eelaf`, `/etc/nginx/sites-available/eelaf`).
 
 ### HTTPS without a domain: sslip.io
 

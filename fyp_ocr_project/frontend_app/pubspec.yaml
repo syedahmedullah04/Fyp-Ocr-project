@@ -1,7 +1,7 @@
 name: frontend_app
 description: HarfScan - Bilingual (Urdu & Arabic) OCR scanner and book digitizer.
 publish_to: "none"
-version: 4.12.1+39
+version: 4.12.2+40
 
 environment:
   sdk: ^3.13.0
